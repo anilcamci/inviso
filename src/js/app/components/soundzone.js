@@ -750,6 +750,8 @@ export default class SoundZone {
       points: this.splinePoints,
       filename: this.filename,
       volume: this.volume,
+      scale: this.zoneScale,
+      rotation: this.containerObject.rotation.y,
       // play/pause state, restored by applySavedPlayState() after import
       soundIsPlaying: this.sound ? this.userSetPlay : null
     };
@@ -762,6 +764,17 @@ export default class SoundZone {
     this.savedPlayState = object;
     let load = Promise.resolve();
     this.containerObject.position.copy(object.position);
+
+    // Older export files have no scale/rotation: skip and keep defaults.
+    if (typeof object.scale === 'number') {
+      // The saved points are already at this scale, so only restore the
+      // value. Calling updateZoneScale() here would scale the shape twice.
+      this.zoneScale = object.scale;
+    }
+    if (typeof object.rotation === 'number') {
+      this.containerObject.rotation.y = object.rotation;
+    }
+
     let file = importedData[object.filename];
     if (file) {
       load = this.loadSound(file, this.audio, false);
